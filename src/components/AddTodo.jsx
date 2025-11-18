@@ -1,31 +1,48 @@
-import React, {useState} from 'react'
-import {useDispatch} from 'react-redux'
-import {addTodo} from '../features/todo/todoSlice.js'
+import React, { useState, useEffect } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { addTodo, updateTodo } from '../features/todo/todoSlice.js'
 
 function AddTodo() {
-    const[input, setInput] = useState('')
+    const [input, setInput] = useState('')
     const dispatch = useDispatch()  // dispatch uses reducer to change the values in store
-    const addTodoHandler = (e) => {
+    const { todos, editingTodoId } = useSelector((state) => state.todos)
+
+    useEffect(() => {
+        if (editingTodoId) {
+            const toEdit = todos.find((todo) => todo.id === editingTodoId)
+            setInput(toEdit ? toEdit.text : "")
+        }
+        else {
+            setInput("")
+        }
+    }, [editingTodoId, todos])
+
+    const submitHandler = (e) => {
         e.preventDefault()
-        dispatch(addTodo(input))
+        if (!input.trim()) return
+        if (editingTodoId) {
+            dispatch(updateTodo({ id: editingTodoId, text: input }))
+        } else {
+            dispatch(addTodo(input))
+        }
         setInput('')
     }
 
     return (
-        <form onSubmit={addTodoHandler} className="space-x-3 mt-12">
-          <input 
-          type="text"
-          className="bg-gray-800 rounded border border-gray-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-900 text-base outline-none text-gray-100 py-1 px-3 leading-8 transition-colors duration-200 ease-in-out"
-          placeholder="Enter a Todo..."
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          />
-          <button
-          type="submit"
-          className="text-white bg-indigo-500 border-0 py-2 px-6 focus:outline-none hover:bg-indigo-600 rounded text-lg"
-          >
-           Add Todo
-          </button>
+        <form onSubmit={submitHandler} className="space-x-3 mt-12">
+            <input
+                type="text"
+                className="bg-gray-800 rounded border border-gray-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-900 text-base outline-none text-gray-100 py-1 px-3 leading-8 transition-colors duration-200 ease-in-out"
+                placeholder="Enter a Todo..."
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+            />
+            <button
+                type="submit"
+                className="text-white bg-indigo-500 border-0 py-2 px-6 focus:outline-none hover:bg-indigo-600 rounded text-lg"
+            >
+                {editingTodoId ? "Update Todo" : "Add Todo"}
+            </button>
         </form>
     )
 }
